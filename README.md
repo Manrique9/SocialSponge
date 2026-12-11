@@ -1,6 +1,6 @@
 # SocialSponge
 
-Mobile events + social app, written entirely in Python.
+SocialSponge is our mobile app for finding events, joining clubs and meeting people with similar interests. We built it in Python.
 
 - **`mobile/`**: the app. [Flet](https://flet.dev) (Flutter under the hood) builds native iOS and Android binaries from Python.
 - **`backend/`**: REST API. FastAPI + SQLAlchemy, SQLite in development, PostgreSQL when hosted.
@@ -40,8 +40,6 @@ python main.py
 
 ### macOS and Linux
 
-### macOS and Linux
-
 ```bash
 # Create a virtual environment
 python3 -m venv .venv
@@ -75,9 +73,9 @@ python main.py
 
 Keep the backend running while using the mobile app.
 
-Demo accounts: `admin@socialsponge.app` / `admin12345` (admin) and `<firstname>@school.edu` / `password123`.
+For testing, we have four demo users: Cody S (`cody@my.unt.edu`), David A (`david@my.unt.edu`), Conrad W (`conrad@my.unt.edu`) and Kevin M (`kevin@my.unt.edu`). They all use `unt123`. The separate admin login is `admin@socialsponge.app` / `admin12345`. These are local demo credentials only.
 
-Handy overrides:
+Some settings you might need:
 
 | Variable | Purpose |
 | --- | --- |
@@ -124,11 +122,13 @@ cd mobile  && pytest tests  # builds every screen against a live API process wit
 | Profile, settings | `routers/me.py` | `screens/profile.py`, `screens/settings.py` |
 | Admin (users, events, categories) | `routers/admin.py` | `screens/admin.py` |
 
-## Known gaps (be aware before launch)
+## Things we still need to work on
 
-- **Maps** use `flutter_map` with OpenStreetMap tiles, not the Google/Apple Maps SDKs. Swap `MAP_TILE_URL` for a commercial tile provider before release (OSM's public server is for light use only).
-- **Payments** use a mock provider (`backend/app/payments.py`). Implement the same interface with Stripe or similar.
-- **Push notifications**: the toggle is wired to the OS permission and stored per user, and in-app notifications work. There is no FCM/APNs sender yet; device tokens can already be registered via `POST /me/devices`.
-- **Language** preference is saved, but UI strings are English only.
-- **Email** (password reset codes) prints to the server console in dev; plug an SMTP/API sender into `backend/app/mailer.py`.
-- The mobile UI has been exercised through the integration test above, not yet on a physical device or simulator.
+- The map works with OpenStreetMap right now. If we release the app, we need to look into a tile provider that can handle more users.
+- Payments are simulated for the demo. We haven't connected Stripe or another real payment service yet.
+- Notifications work inside the app and the permission setting is there, but we still need to set up actual push notifications (FCM/APNs). The API can already register device tokens.
+- You can change the language setting, but the screens are still in English.
+- Password reset codes show up in the backend terminal in development. We still need to connect an email service in `backend/app/mailer.py`.
+- We have tests for the mobile screens, but still need to try the app on an actual phone or simulator.
+
+If you already ran an older version, the demo users won't automatically change because the seed script only runs on an empty database. For a fresh local demo, back up your SQLite database first and start with a new one. Don't reset a database that has data you need.

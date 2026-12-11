@@ -1,0 +1,33 @@
+[project]
+name = "socialsponge"
+version = "0.1.0"
+description = "SocialSponge: discover and host events"
+requires-python = ">=3.10"
+dependencies = [
+  "flet>=1.0.4",
+  "flet-map>=1.0.4",
+  "flet-geolocator>=1.0.4",
+  "flet-permission-handler>=1.0.4",
+  "flet-secure-storage>=1.0.4",
+  "httpx>=0.27",
+  "segno>=1.6",
+]
+
+[tool.flet]
+org = "app.socialsponge"
+product = "SocialSponge"
+company = "SocialSponge"
+
+[tool.flet.app]
+path = "."
+module = "main"
+
+# Permissions needed by location + notifications. Verify against the Flet docs for your version
+# when you run `flet build apk` / `flet build ipa`.
+[tool.flet.android.permission]
+"android.permission.ACCESS_FINE_LOCATION" = true
+"android.permission.ACCESS_COARSE_LOCATION" = true
+"android.permission.POST_NOTIFICATIONS" = true
+
+[tool.flet.ios.info]
+NSLocationWhenInUseUsageDescription = "SocialSponge uses your location to show events near you."
