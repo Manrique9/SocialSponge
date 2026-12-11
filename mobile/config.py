@@ -27,13 +27,18 @@ def api_url(platform_name: str = "") -> str:
     if not DEBUG:
         return PROD_API_URL
     # The Android emulator reaches the host machine at 10.0.2.2; iOS simulator / desktop use localhost.
-    return "http://10.0.2.2:8000" if "android" in platform_name.lower() else "http://127.0.0.1:8000"
+    if "android" in platform_name.lower():
+        return "http://10.0.2.2:8000"
+    return "http://127.0.0.1:8000"
 
 
 def dev_location() -> tuple[float, float] | None:
     raw = os.getenv("SC_DEV_LOCATION")
     if not raw:
         return None
-    lat, lng = (float(x) for x in raw.split(","))
+    coordinates = raw.split(",")
+    lat, lng = (float(x) for x in coordinates)
     return lat, lng
+
+
 SERVICE_FEE_CENTS = 99  # mirrors the backend default; the order response is the source of truth

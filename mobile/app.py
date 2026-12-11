@@ -36,8 +36,11 @@ class App:
         self._routes: list | None = None
 
         s = services if services is not None else self._make_services()
-        self.share, self.geo = s.get("share"), s.get("geo")
-        self.perms, self.launcher, self.clipboard = s.get("perms"), s.get("launcher"), s.get("clipboard")
+        self.share = s.get("share")
+        self.geo = s.get("geo")
+        self.perms = s.get("perms")
+        self.launcher = s.get("launcher")
+        self.clipboard = s.get("clipboard")
         self.prefs = s.get("prefs")
         tokens = SecureTokens(s["storage"]) if s.get("storage") else None
         if tokens is None:
@@ -56,7 +59,7 @@ class App:
                 "launcher": ft.UrlLauncher(), "clipboard": ft.Clipboard(), "prefs": ft.SharedPreferences(),
                 "storage": ftss.SecureStorage()}
 
-    # ------------------------------------------------------------------ routing
+    # Navigation
     def _route_table(self) -> list:
         if self._routes is None:
             from screens import ROUTES
@@ -76,7 +79,8 @@ class App:
     def render(self) -> None:
         views = self.page.views
         views.clear()
-        views.extend(e.screen.view for e in self.stack)
+        for entry in self.stack:
+            views.append(entry.screen.view)
         self.page.update()
 
     def _start(self, entry: Entry) -> None:

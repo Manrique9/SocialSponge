@@ -29,8 +29,14 @@ app = FastAPI(title="SocialSponge API", version="0.1.0", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins.split(","), allow_methods=["*"],
                    allow_headers=["*"])
 
-for r in (auth.router, me.router, catalog.router, events.router, orders.router, messages.router, admin.router):
-    app.include_router(r)
+# Register each part of the API
+app.include_router(auth.router)
+app.include_router(me.router)
+app.include_router(catalog.router)
+app.include_router(events.router)
+app.include_router(orders.router)
+app.include_router(messages.router)
+app.include_router(admin.router)
 
 
 @app.get("/health", tags=["meta"])

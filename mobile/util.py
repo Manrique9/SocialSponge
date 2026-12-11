@@ -24,7 +24,11 @@ def local_day_start_utc(d) -> str:
 
 
 def _time(dt: datetime) -> str:
-    return f"{dt.hour % 12 or 12}:{dt.minute:02d} {'AM' if dt.hour < 12 else 'PM'}"
+    hour = dt.hour % 12 or 12
+    period = "AM"
+    if dt.hour >= 12:
+        period = "PM"
+    return f"{hour}:{dt.minute:02d} {period}"
 
 
 def fmt_time(dt: datetime) -> str:
@@ -72,22 +76,33 @@ def relative_time(iso: str) -> str:
 def is_happening_now(ev: dict) -> bool:
     now = datetime.now(timezone.utc)
     start = datetime.fromisoformat(ev["starts_at"].replace("Z", "+00:00"))
-    end = (datetime.fromisoformat(ev["ends_at"].replace("Z", "+00:00")) if ev.get("ends_at")
-           else start + timedelta(hours=2))  # no end time: assume 2h
+    if ev.get("ends_at"):
+        end = datetime.fromisoformat(ev["ends_at"].replace("Z", "+00:00"))
+    else:
+        end = start + timedelta(hours=2)  # no end time: assume 2h
     return start <= now <= end
 
 
 def initials(name: str) -> str:
     parts = [p for p in name.replace("_", " ").replace(".", " ").split() if p]
-    return ("".join(p[0] for p in parts[:2]) or "?").upper()
+    letters = ""
+    for part in parts[:2]:
+        letters += part[0]
+    if not letters:
+        letters = "?"
+    return letters.upper()
 
 
 def money(cents: int) -> str:
-    return "Free" if cents == 0 else f"${cents / 100:,.2f}"
+    if cents == 0:
+        return "Free"
+    return f"${cents / 100:,.2f}"
 
 
 def distance_label(km: float | None) -> str:
     if km is None:
         return ""
     miles = km / 1.609344
-    return f"{miles:.1f} mi away" if miles >= 0.1 else "Right here"
+    if miles >= 0.1:
+        return f"{miles:.1f} mi away"
+    return "Right here"

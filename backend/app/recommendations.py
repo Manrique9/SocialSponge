@@ -26,7 +26,11 @@ def recommend_events(db: Session, user: User, limit: int = 10,
                      now: datetime | None = None) -> list[tuple[Event, float, list[str]]]:
     now = now or utcnow()
     interests = db.scalars(select(Interest).join(UserInterest).where(UserInterest.user_id == user.id)).all()
-    cat_to_interest = {i.category_id: i for i in interests if i.category_id}
+    # Match categories with the interests the user picked.
+    cat_to_interest = {}
+    for interest in interests:
+        if interest.category_id:
+            cat_to_interest[interest.category_id] = interest
     followed = set(db.scalars(select(Follow.followee_id).where(Follow.follower_id == user.id)))
     rsvped = set(db.scalars(select(EventInterest.event_id).where(EventInterest.user_id == user.id)))
 
@@ -34,7 +38,11 @@ def recommend_events(db: Session, user: User, limit: int = 10,
         select(Event).where(Event.status == "active", Event.starts_at >= now, Event.host_id != user.id)
         .order_by(Event.starts_at).limit(500)
     ).unique().all()
-    candidates = [e for e in candidates if e.id not in rsvped]
+    available = []
+    for e in candidates:
+        if e.id not in rsvped:
+            available.append(e)
+    candidates = available
     if not candidates:
         return []
 
@@ -44,12 +52,16 @@ def recommend_events(db: Session, user: User, limit: int = 10,
 
     scored = []
     for e in candidates:
-        score, reasons = 0.0, []
+        score = 0.0
+        reasons = []
         if e.category_id in cat_to_interest:
             score += 3.0
             reasons.append(f"Because you like {cat_to_interest[e.category_id].name}")
         words = _words(f"{e.title} {e.description}")
-        hits = [i for i in interests if i.name.lower() in words or i.name.lower() in e.title.lower()]
+        hits = []
+        for i in interests:
+            if i.name.lower() in words or i.name.lower() in e.title.lower():
+                hits.append(i)
         for i in hits[:2]:
             if cat_to_interest.get(e.category_id) is not i:
                 score += 2.0

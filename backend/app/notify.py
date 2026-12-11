@@ -12,7 +12,8 @@ def push(db: Session, *, user_id: int, kind: str, text: str, actor_id: int | Non
     reminders_enabled, and send through FCM / APNs here."""
     if user_id == actor_id:
         return
-    db.add(Notification(user_id=user_id, actor_id=actor_id, event_id=event_id, kind=kind, text=text))
+    notification = Notification(user_id=user_id, actor_id=actor_id, event_id=event_id, kind=kind, text=text)
+    db.add(notification)
 
 
 def notify_followers_new_event(db: Session, event: Event) -> None:

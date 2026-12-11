@@ -20,7 +20,8 @@ class MemoryTokens:
 
     async def get(self, key):
         return self.data.get(key)
-    async def set(self, key, value): self.data[key] = value
+    async def set(self, key, value):
+        self.data[key] = value
     async def remove(self, key):
         self.data.pop(key, None)
 
@@ -62,9 +63,10 @@ class Api:
         self.refresh: str | None = None
         self._lock = asyncio.Lock()
 
-    # ----- token plumbing
+    # Login tokens
     async def load_tokens(self) -> bool:
-        self.access, self.refresh = await self.tokens.get("access"), await self.tokens.get("refresh")
+        self.access = await self.tokens.get("access")
+        self.refresh = await self.tokens.get("refresh")
         return bool(self.refresh)
 
     async def set_tokens(self, access: str, refresh: str) -> None:
@@ -93,7 +95,7 @@ class Api:
             await self.set_tokens(data["access_token"], data["refresh_token"])
             return True
 
-    # ----- requests
+    # Requests to the backend
     async def request(self, method: str, path: str, *, params: dict | None = None, json: Any = None,
                       auth: bool = True, _retry: bool = True) -> Any:
         headers = {"Authorization": f"Bearer {self.access}"} if auth and self.access else {}

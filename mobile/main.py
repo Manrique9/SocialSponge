@@ -12,6 +12,7 @@ from theme import T
 
 
 async def main(page: ft.Page) -> None:
+    # Set up the window first
     page.title = "SocialSponge"
     page.padding = 0
     page.spacing = 0
@@ -28,6 +29,7 @@ async def main(page: ft.Page) -> None:
     def on_brightness(_):
         app.on_platform_brightness()
 
+    # Hook up navigation and theme events
     page.on_view_pop = on_view_pop
     page.on_platform_brightness_change = on_brightness
     app.push(SplashScreen)

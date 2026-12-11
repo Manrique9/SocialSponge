@@ -21,7 +21,8 @@ class MockProvider:
     def charge(self, *, user_id: int, amount_cents: int, description: str) -> PaymentResult:
         if amount_cents == 0:
             return PaymentResult(True, "Free", "free")
-        return PaymentResult(True, "Visa •••• 4242", f"mock_{user_id}_{amount_cents}")
+        reference = f"mock_{user_id}_{amount_cents}"
+        return PaymentResult(True, "Visa •••• 4242", reference)
 
 
 provider: PaymentProvider = MockProvider()

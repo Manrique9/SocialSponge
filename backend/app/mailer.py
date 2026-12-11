@@ -7,5 +7,6 @@ outbox: list[dict] = []
 
 
 def send_email(to: str, subject: str, body: str) -> None:
-    outbox.append({"to": to, "subject": subject, "body": body})
+    email = {"to": to, "subject": subject, "body": body}
+    outbox.append(email)
     log.warning("EMAIL to=%s subject=%s\n%s", to, subject, body)
